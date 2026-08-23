@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riwayat Konsultasi — SI-PAKAR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<script>
+  (function(){
+    var t = localStorage.getItem('sp_theme');
+    var pref = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.classList.toggle('dark', t ? t==='dark' : pref);
+  })();
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: { display: ['Plus Jakarta Sans','sans-serif'], sans: ['Inter','sans-serif'] },
+        colors: {
+          brand: { emerald:'#10b981', blue:'#2563eb', violet:'#7c3aed', indigo:'#4f46e5' }
+        }
+      }
+    }
+  }
+</script>
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.5/dist/cdn.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</head>
+<body x-data class="bg-slate-50 dark:bg-slate-900 font-sans text-slate-800 dark:text-slate-100 transition-colors">
+  <div class="flex min-h-screen">
+    
+  <aside x-cloak :class="$store.ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+    class="sidebar-enter fixed lg:sticky top-0 left-0 z-40 h-screen w-72 shrink-0 grad-eb text-white p-5 flex flex-col gap-6 -translate-x-full lg:translate-x-0 print:hidden">
+    <div class="flex items-center gap-3 px-1">
+      <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur"><i class="bi bi-clipboard2-pulse text-xl"></i></div>
+      <div>
+        <p class="font-display font-bold leading-tight">SI-PAKAR</p>
+        <p class="text-[11px] text-emerald-50/70 leading-tight">Diagnosa Berbasis CF</p>
+      </div>
+      <button @click="$store.ui.toggleSidebar()" class="ml-auto lg:hidden text-white/80 hover:text-white"><i class="bi bi-x-lg text-lg"></i></button>
+    </div>
+    <nav class="flex flex-col gap-1.5 overflow-y-auto">
+      <a href="dashboard.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-emerald-50/80 hover:bg-white/10 hover:text-white">
+          <i class="bi bi-grid-1x2 text-lg"></i><span>Dashboard</span>
+        </a>
+<a href="konsultasi.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-emerald-50/80 hover:bg-white/10 hover:text-white">
+          <i class="bi bi-stethoscope text-lg"></i><span>Konsultasi</span>
+        </a>
+<a href="riwayat.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-white/15 text-white shadow-sm">
+          <i class="bi bi-clock-history text-lg"></i><span>Riwayat Konsultasi</span>
+        </a>
+<a href="informasi.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-emerald-50/80 hover:bg-white/10 hover:text-white">
+          <i class="bi bi-info-circle text-lg"></i><span>Informasi Penyakit</span>
+        </a>
+<a href="profil.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-emerald-50/80 hover:bg-white/10 hover:text-white">
+          <i class="bi bi-person-circle text-lg"></i><span>Profil Saya</span>
+        </a>
+
+    </nav>
+    <div class="mt-auto p-3.5 rounded-xl bg-white/10 border border-white/15 text-xs text-emerald-50/90 leading-relaxed">
+      <i class="bi bi-shield-check mr-1"></i> Hasil sistem bersifat pendukung keputusan, bukan pengganti diagnosis tenaga medis.
+    </div>
+    <a href="login.html" onclick="spLogout()" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-50/80 hover:bg-white/10 hover:text-white transition-all">
+      <i class="bi bi-box-arrow-right text-lg"></i><span>Keluar</span>
+    </a>
+  </aside>
+
+    <div x-show="$store.ui.sidebarOpen" @click="$store.ui.toggleSidebar()" x-cloak class="fixed inset-0 bg-slate-900/50 z-30 lg:hidden print:hidden"></div>
+    <div class="flex-1 min-w-0 flex flex-col">
+
+    <header class="sticky top-0 z-30 glass rounded-none lg:rounded-b-2xl px-4 sm:px-6 py-4 flex items-center gap-4 border-b border-slate-200/60 dark:border-slate-700/40 print:hidden">
+      <button @click="$store.ui.toggleSidebar()" class="lg:hidden w-9 h-9 rounded-xl flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"><i class="bi bi-list text-xl"></i></button>
+      <div class="min-w-0">
+        <h1 class="font-display font-bold text-lg sm:text-xl text-slate-800 dark:text-white truncate">Riwayat Konsultasi</h1>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate">Daftar hasil identifikasi Anda sebelumnya</p>
+      </div>
+      <div class="ml-auto flex items-center gap-2 sm:gap-3">
+        <button @click="$store.ui.toggleDark()" class="w-9 h-9 rounded-xl flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 btn-press">
+          <i class="bi" :class="$store.ui.dark ? 'bi-sun' : 'bi-moon-stars'"></i>
+        </button>
+        <div x-data="{open:false}" class="relative">
+          <button @click="open=!open" class="flex items-center gap-2 pl-1 pr-2 sm:pr-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 btn-press">
+            <div class="w-7 h-7 rounded-lg grad-eb flex items-center justify-center text-white text-xs font-bold">P</div>
+            <span class="hidden sm:block text-sm font-medium text-slate-700 dark:text-slate-200">Pengguna</span>
+            <i class="bi bi-chevron-down text-xs text-slate-400 hidden sm:block"></i>
+          </button>
+          <div x-cloak x-show="open" @click.outside="open=false" x-transition
+            class="absolute right-0 mt-2 w-48 glass rounded-xl shadow-lg border border-slate-200/60 dark:border-slate-700/50 p-1.5 dropdown-anim">
+            <a href="profil.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60"><i class="bi bi-person"></i> Profil</a>
+            <a href="login.html" onclick="spLogout()" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10"><i class="bi bi-box-arrow-right"></i> Keluar</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+      <main class="flex-1 p-4 sm:p-6 lg:p-8" x-data="riwayatApp()">
+        <div class="max-w-5xl mx-auto space-y-6">
+
+          <div class="glass rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row gap-3 sm:items-center">
+            <div class="relative flex-1">
+              <i class="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+              <input x-model="search" type="text" placeholder="Cari nama penyakit..." class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/60 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
+            </div>
+            <a href="konsultasi.html" class="px-4 py-2.5 rounded-xl grad-eb text-white text-sm font-semibold btn-press flex items-center gap-2 justify-center"><i class="bi bi-plus-lg"></i> Konsultasi Baru</a>
+          </div>
+
+          <!-- Desktop table -->
+          <section class="glass rounded-2xl overflow-hidden hidden sm:block">
+            <table class="w-full text-sm">
+              <thead><tr class="text-left text-xs text-slate-400 uppercase bg-slate-50/60 dark:bg-slate-800/40">
+                <th class="py-3 px-5">Tanggal</th><th class="py-3 px-5">Hasil Penyakit</th><th class="py-3 px-5">Tingkat Keyakinan</th><th class="py-3 px-5 text-right">Aksi</th>
+              </tr></thead>
+              <tbody>
+                <template x-for="r in filtered()" :key="r.id">
+                  <tr class="border-t border-slate-100 dark:border-slate-800 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                    <td class="py-3.5 px-5 text-slate-500 dark:text-slate-400" x-text="fmtDate(r.tanggal)"></td>
+                    <td class="py-3.5 px-5 font-semibold text-slate-700 dark:text-slate-200" x-text="r.penyakit"></td>
+                    <td class="py-3.5 px-5"><span class="text-xs font-bold px-2.5 py-1 rounded-lg" :class="badgeColor(r.cf)" x-text="fmtPercent(r.cf)"></span></td>
+                    <td class="py-3.5 px-5 text-right space-x-1">
+                      <button @click="detail=r; open=true" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 hover:text-emerald-600"><i class="bi bi-eye"></i></button>
+                      <button @click="hapus(r.id)" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 hover:text-rose-600"><i class="bi bi-trash"></i></button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+            <p x-show="!filtered().length" class="text-center text-sm text-slate-400 py-10">Tidak ada riwayat ditemukan.</p>
+          </section>
+
+          <!-- Mobile cards -->
+          <section class="sm:hidden space-y-3">
+            <template x-for="r in filtered()" :key="r.id">
+              <div class="glass rounded-2xl p-4 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl grad-eb flex items-center justify-center text-white"><i class="bi bi-clipboard2-pulse"></i></div>
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm font-semibold text-slate-700 dark:text-slate-200 truncate" x-text="r.penyakit"></p>
+                  <p class="text-xs text-slate-400" x-text="fmtDate(r.tanggal)"></p>
+                </div>
+                <span class="text-xs font-bold px-2 py-1 rounded-lg" :class="badgeColor(r.cf)" x-text="fmtPercent(r.cf)"></span>
+                <button @click="detail=r; open=true" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500"><i class="bi bi-eye"></i></button>
+              </div>
+            </template>
+          </section>
+        </div>
+
+        <!-- Detail modal -->
+        <div x-cloak x-show="open" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" style="display:none">
+          <div class="absolute inset-0 bg-slate-900/50" @click="open=false"></div>
+          <div x-show="open" x-transition class="relative glass w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl p-6 max-h-[85vh] overflow-y-auto no-print-margin">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-display font-bold text-lg text-slate-800 dark:text-white">Detail Konsultasi</h3>
+              <button @click="open=false" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <template x-if="detail">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between p-4 rounded-xl bg-emerald-50 dark:bg-emerald-500/10">
+                  <div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400" x-text="fmtDate(detail.tanggal)"></p>
+                    <p class="font-bold text-slate-800 dark:text-white" x-text="detail.penyakit"></p>
+                  </div>
+                  <span class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400" x-text="fmtPercent(detail.cf)"></span>
+                </div>
+                <div>
+                  <p class="text-xs font-semibold text-slate-400 uppercase mb-2">Gejala & Nilai CF</p>
+                  <div class="space-y-1.5">
+                    <template x-for="g in detail.gejala" :key="g.nama">
+                      <div class="flex items-center justify-between text-sm py-1.5 border-b border-slate-100 dark:border-slate-800">
+                        <span class="text-slate-600 dark:text-slate-300" x-text="g.nama"></span>
+                        <span class="text-slate-400" x-text="g.cf.toFixed(1)"></span>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+                <div class="flex gap-2 pt-2">
+                  <button @click="sessionStorage.setItem('sp_last_result', JSON.stringify({entry:detail, hasil:(detail.semuaHasil||[{nama:detail.penyakit,cf:detail.cf}]).map(h=>{const p=getData('sp_penyakit').find(x=>x.nama===h.nama)||{}; return {...p, nama:h.nama, cf:h.cf};})})); window.location.href='hasil.html';" class="flex-1 py-2.5 rounded-xl grad-eb text-white text-sm font-semibold btn-press"><i class="bi bi-file-earmark-text mr-1"></i> Lihat Lengkap & Cetak</button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <script>
+    function riwayatApp(){
+      return {
+        search:'', open:false, detail:null,
+        riwayat: getData('sp_riwayat'),
+        filtered(){
+          const q = this.search.toLowerCase();
+          return this.riwayat.filter(r => r.penyakit.toLowerCase().includes(q));
+        },
+        async hapus(id){
+          const ok = await spConfirm({title:'Hapus riwayat ini?', text:'Data yang dihapus tidak dapat dikembalikan.', danger:true, confirmText:'Ya, hapus'});
+          if(!ok) return;
+          this.riwayat = this.riwayat.filter(r=>r.id!==id);
+          setData('sp_riwayat', this.riwayat);
+          spToast('Riwayat berhasil dihapus');
+        }
+      }
+    }
+  </script>
+</body>
+</html>

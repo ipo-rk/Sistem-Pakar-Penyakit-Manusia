@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Masuk — SI-PAKAR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<script>
+  (function(){
+    var t = localStorage.getItem('sp_theme');
+    var pref = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.classList.toggle('dark', t ? t==='dark' : pref);
+  })();
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: { display: ['Plus Jakarta Sans','sans-serif'], sans: ['Inter','sans-serif'] },
+        colors: {
+          brand: { emerald:'#10b981', blue:'#2563eb', violet:'#7c3aed', indigo:'#4f46e5' }
+        }
+      }
+    }
+  }
+</script>
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.5/dist/cdn.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</head>
+<body class="min-h-screen font-sans relative overflow-x-hidden bg-slate-50 dark:bg-slate-900 transition-colors">
+  <div class="pointer-events-none fixed -top-32 -left-32 w-96 h-96 rounded-full grad-eb opacity-20 blur-3xl"></div>
+  <div class="pointer-events-none fixed -bottom-32 -right-32 w-[28rem] h-[28rem] rounded-full grad-bv opacity-20 blur-3xl"></div>
+
+  <button onclick="toggleTheme();"
+    class="fixed top-5 right-5 z-20 w-10 h-10 rounded-xl glass shadow-sm flex items-center justify-center text-slate-600 dark:text-slate-200 btn-press">
+    <i class="bi bi-moon-stars dark:hidden"></i><i class="bi bi-sun hidden dark:inline"></i>
+  </button>
+
+  <main class="min-h-screen flex items-center justify-center px-4 py-10 relative z-10">
+    
+    <div x-data="{ role:'user', showPw:false, email:'', password:'' }" class="w-full max-w-md">
+      <div class="text-center mb-7">
+        <div class="w-14 h-14 rounded-2xl grad-eb mx-auto flex items-center justify-center text-white text-2xl shadow-lg shadow-emerald-500/20"><i class="bi bi-clipboard2-pulse"></i></div>
+        <h1 class="font-display font-extrabold text-2xl mt-4 text-slate-800 dark:text-white">SI-PAKAR</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Sistem Pakar Identifikasi Penyakit — Metode Certainty Factor</p>
+      </div>
+
+      <div class="glass rounded-2xl shadow-xl shadow-slate-200/40 dark:shadow-none p-6 sm:p-8 card-hover">
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 mb-6">
+          <button @click="role='user'" :class="role==='user' ? 'bg-white dark:bg-slate-700 shadow text-slate-800 dark:text-white' : 'text-slate-500 dark:text-slate-400'" class="py-2 rounded-lg text-sm font-semibold transition-all">Pengguna</button>
+          <button @click="role='admin'" :class="role==='admin' ? 'bg-white dark:bg-slate-700 shadow text-slate-800 dark:text-white' : 'text-slate-500 dark:text-slate-400'" class="py-2 rounded-lg text-sm font-semibold transition-all">Admin / Pakar</button>
+        </div>
+
+        <form class="space-y-4" @submit.prevent="
+          if(!email || !password){ spToast('Email dan kata sandi wajib diisi','error'); return; }
+          spLogin(role==='admin' ? 'Admin Pakar' : 'Andi Saputra', role);
+          Swal.fire({title:'Berhasil masuk', text: role==='admin' ? 'Selamat datang, Admin/Pakar.' : 'Selamat datang kembali!', icon:'success', confirmButtonColor:'#10b981', customClass:{popup:'rounded-2xl'}}).then(()=>{
+            window.location.href = role==='admin' ? 'admin/dashboard.html' : 'dashboard.html';
+          });
+        ">
+          <div>
+            <label class="text-sm font-medium text-slate-600 dark:text-slate-300">Email</label>
+            <div class="mt-1.5 relative">
+              <i class="bi bi-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+              <input x-model="email" type="email" placeholder="nama@email.com" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/60 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all">
+            </div>
+          </div>
+          <div>
+            <label class="text-sm font-medium text-slate-600 dark:text-slate-300">Kata sandi</label>
+            <div class="mt-1.5 relative">
+              <i class="bi bi-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+              <input x-model="password" :type="showPw ? 'text' : 'password'" placeholder="••••••••" class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/60 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all">
+              <button type="button" @click="showPw=!showPw" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"><i class="bi" :class="showPw ? 'bi-eye-slash' : 'bi-eye'"></i></button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-sm">
+            <label class="flex items-center gap-2 text-slate-500 dark:text-slate-400"><input type="checkbox" class="rounded"> Ingat saya</label>
+            <a href="#" class="text-emerald-600 dark:text-emerald-400 font-medium hover:underline">Lupa sandi?</a>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl grad-eb text-white text-sm font-semibold shadow-lg shadow-emerald-500/20 btn-press hover:opacity-95 transition-all">
+            <i class="bi bi-box-arrow-in-right mr-1"></i> Masuk sebagai <span x-text="role==='admin' ? 'Admin/Pakar' : 'Pengguna'"></span>
+          </button>
+        </form>
+      </div>
+      <p class="text-center text-sm text-slate-500 dark:text-slate-400 mt-5">
+        Belum punya akun? <a href="register.html" class="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">Daftar sekarang</a>
+      </p>
+    </div>
+
+  </main>
+  
+</body>
+</html>

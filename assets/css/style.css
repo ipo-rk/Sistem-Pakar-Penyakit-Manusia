@@ -1,0 +1,122 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --grad-eb: linear-gradient(135deg,#10b981 0%,#2563eb 100%);
+  --grad-bv: linear-gradient(135deg,#2563eb 0%,#7c3aed 100%);
+  --grad-ip: linear-gradient(135deg,#4f46e5 0%,#a855f7 100%);
+}
+
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased;}
+.font-display{font-family:'Plus Jakarta Sans',sans-serif;}
+
+/* transitions respect reduced motion */
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important; transition:none !important;}
+}
+
+/* Glassmorphism (light touch) */
+.glass{
+  background:rgba(255,255,255,0.65);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,0.5);
+}
+.dark .glass{
+  background:rgba(30,41,59,0.55);
+  border:1px solid rgba(148,163,184,0.12);
+}
+
+.grad-eb{background:var(--grad-eb);}
+.grad-bv{background:var(--grad-bv);}
+.grad-ip{background:var(--grad-ip);}
+.grad-text-eb{background:var(--grad-eb);-webkit-background-clip:text;background-clip:text;color:transparent;}
+
+/* Card hover micro-interaction */
+.card-hover{transition:transform .25s ease, box-shadow .25s ease;}
+.card-hover:hover{transform:translateY(-3px);box-shadow:0 12px 28px -12px rgba(15,23,42,.18);}
+
+/* Button / input rounding already via tailwind rounded-xl, add press feedback */
+.btn-press{transition:transform .12s ease, opacity .15s ease;}
+.btn-press:active{transform:scale(.97);}
+
+/* Sidebar slide */
+.sidebar-enter{transition:transform .28s cubic-bezier(.4,0,.2,1);}
+
+/* Dropdown */
+.dropdown-anim[x-cloak]{display:none;}
+
+/* Skeleton loading */
+.skeleton{
+  position:relative; overflow:hidden;
+  background:linear-gradient(90deg,rgba(148,163,184,.18) 25%,rgba(148,163,184,.32) 37%,rgba(148,163,184,.18) 63%);
+  background-size:400% 100%;
+  animation:skeleton-loading 1.4s ease infinite;
+}
+@keyframes skeleton-loading{0%{background-position:100% 50%}100%{background-position:0 50%}}
+
+/* CF confidence ring — signature element */
+.cf-ring{transform:rotate(-90deg); transform-origin:50% 50%;}
+.cf-ring circle{transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1);}
+
+/* Scrollbar (subtle) */
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:rgba(148,163,184,.4);border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* =========================================================
+   Cetak / Simpan sebagai PDF — dibuat konsisten & akurat:
+   - Sidebar, header, tombol aksi, dan elemen interaktif disembunyikan
+     (lihat kelas print:hidden / .no-print pada masing-masing halaman).
+   - Tema dipaksa terang (lihat beforeprint/afterprint di app.js) agar
+     kontras teks selalu jelas di atas kertas putih.
+   - Kartu "glass" diubah jadi kotak putih bergaris solid supaya tidak
+     bergantung pada efek blur yang tidak konsisten di tiap printer/PDF engine.
+   - Elemen penting (kartu, tabel, baris) dijaga agar tidak terpotong
+     di antara halaman.
+   ========================================================= */
+@media print{
+  @page{ margin: 14mm 12mm; }
+
+  /* Paksa browser tetap mencetak warna latar/gradient (progress bar,
+     ring keyakinan CF, badge) — tanpa ini banyak browser membuang
+     semua background saat mencetak/menyimpan PDF sehingga tampilan
+     jadi kosong/tidak akurat. */
+  *{
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  html, body{
+    background:#ffffff !important;
+    color:#0f172a !important;
+    font-size: 12px;
+  }
+
+  .no-print, .print\:hidden{ display:none !important; }
+
+  /* Konten utama pakai lebar penuh karena sidebar & header disembunyikan */
+  main{ padding:0 !important; }
+
+  .glass{
+    background:#ffffff !important;
+    backdrop-filter:none !important;
+    -webkit-backdrop-filter:none !important;
+    border:1px solid #e2e8f0 !important;
+    box-shadow:none !important;
+  }
+
+  .card-hover{ transform:none !important; box-shadow:none !important; }
+  .card-hover:hover{ transform:none !important; box-shadow:none !important; }
+
+  a[href]{ color:inherit !important; text-decoration:none !important; }
+
+  table{ font-size: 11px; }
+  thead{ display: table-header-group; }
+
+  /* Jangan sampai baris tabel, kartu, atau ringkasan terpotong di antara halaman */
+  tr, .avoid-break, section{ break-inside: avoid; page-break-inside: avoid; }
+
+  ::-webkit-scrollbar{ display:none !important; }
+}

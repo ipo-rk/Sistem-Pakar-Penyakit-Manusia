@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — SI-PAKAR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<script>
+  (function(){
+    var t = localStorage.getItem('sp_theme');
+    var pref = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.classList.toggle('dark', t ? t==='dark' : pref);
+  })();
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: { display: ['Plus Jakarta Sans','sans-serif'], sans: ['Inter','sans-serif'] },
+        colors: {
+          brand: { emerald:'#10b981', blue:'#2563eb', violet:'#7c3aed', indigo:'#4f46e5' }
+        }
+      }
+    }
+  }
+</script>
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.5/dist/cdn.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</head>
+<body x-data class="bg-slate-50 dark:bg-slate-900 font-sans text-slate-800 dark:text-slate-100 transition-colors">
+  <div class="flex min-h-screen">
+    
+  <aside x-cloak :class="$store.ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+    class="sidebar-enter fixed lg:sticky top-0 left-0 z-40 h-screen w-72 shrink-0 grad-eb text-white p-5 flex flex-col gap-6 -translate-x-full lg:translate-x-0 print:hidden">
+    <div class="flex items-center gap-3 px-1">
+      <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur"><i class="bi bi-clipboard2-pulse text-xl"></i></div>
+      <div>
+        <p class="font-display font-bold leading-tight">SI-PAKAR</p>
+        <p class="text-[11px] text-emerald-50/70 leading-tight">Diagnosa Berbasis CF</p>
+      </div>
+      <button @click="$store.ui.toggleSidebar()" class="ml-auto lg:hidden text-white/80 hover:text-white"><i class="bi bi-x-lg text-lg"></i></button>
+    </div>
+    <nav class="flex flex-col gap-1.5 overflow-y-auto">
+      <a href="dashboard.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-white/15 text-white shadow-sm">
+          <i class="bi bi-grid-1x2 text-lg"></i><span>Dashboard</span>
+        </a>
+<a href="konsultasi.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-emerald-50/80 hover:bg-white/10 hover:text-white">
+          <i class="bi bi-stethoscope text-lg"></i><span>Konsultasi</span>
+        </a>
+<a href="riwayat.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-emerald-50/80 hover:bg-white/10 hover:text-white">
+          <i class="bi bi-clock-history text-lg"></i><span>Riwayat Konsultasi</span>
+        </a>
+<a href="informasi.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-emerald-50/80 hover:bg-white/10 hover:text-white">
+          <i class="bi bi-info-circle text-lg"></i><span>Informasi Penyakit</span>
+        </a>
+<a href="profil.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-emerald-50/80 hover:bg-white/10 hover:text-white">
+          <i class="bi bi-person-circle text-lg"></i><span>Profil Saya</span>
+        </a>
+
+    </nav>
+    <div class="mt-auto p-3.5 rounded-xl bg-white/10 border border-white/15 text-xs text-emerald-50/90 leading-relaxed">
+      <i class="bi bi-shield-check mr-1"></i> Hasil sistem bersifat pendukung keputusan, bukan pengganti diagnosis tenaga medis.
+    </div>
+    <a href="login.html" onclick="spLogout()" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-50/80 hover:bg-white/10 hover:text-white transition-all">
+      <i class="bi bi-box-arrow-right text-lg"></i><span>Keluar</span>
+    </a>
+  </aside>
+
+    <div x-show="$store.ui.sidebarOpen" @click="$store.ui.toggleSidebar()" x-cloak class="fixed inset-0 bg-slate-900/50 z-30 lg:hidden print:hidden"></div>
+    <div class="flex-1 min-w-0 flex flex-col">
+
+    <header class="sticky top-0 z-30 glass rounded-none lg:rounded-b-2xl px-4 sm:px-6 py-4 flex items-center gap-4 border-b border-slate-200/60 dark:border-slate-700/40 print:hidden">
+      <button @click="$store.ui.toggleSidebar()" class="lg:hidden w-9 h-9 rounded-xl flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"><i class="bi bi-list text-xl"></i></button>
+      <div class="min-w-0">
+        <h1 class="font-display font-bold text-lg sm:text-xl text-slate-800 dark:text-white truncate">Dashboard</h1>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate">Ringkasan aktivitas kesehatan Anda</p>
+      </div>
+      <div class="ml-auto flex items-center gap-2 sm:gap-3">
+        <button @click="$store.ui.toggleDark()" class="w-9 h-9 rounded-xl flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 btn-press">
+          <i class="bi" :class="$store.ui.dark ? 'bi-sun' : 'bi-moon-stars'"></i>
+        </button>
+        <div x-data="{open:false}" class="relative">
+          <button @click="open=!open" class="flex items-center gap-2 pl-1 pr-2 sm:pr-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 btn-press">
+            <div class="w-7 h-7 rounded-lg grad-eb flex items-center justify-center text-white text-xs font-bold">P</div>
+            <span class="hidden sm:block text-sm font-medium text-slate-700 dark:text-slate-200">Pengguna</span>
+            <i class="bi bi-chevron-down text-xs text-slate-400 hidden sm:block"></i>
+          </button>
+          <div x-cloak x-show="open" @click.outside="open=false" x-transition
+            class="absolute right-0 mt-2 w-48 glass rounded-xl shadow-lg border border-slate-200/60 dark:border-slate-700/50 p-1.5 dropdown-anim">
+            <a href="profil.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60"><i class="bi bi-person"></i> Profil</a>
+            <a href="login.html" onclick="spLogout()" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10"><i class="bi bi-box-arrow-right"></i> Keluar</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6" x-data="{
+        riwayat: getData('sp_riwayat'),
+        penyakit: getData('sp_penyakit'),
+      }">
+
+        <!-- Hero welcome -->
+        <section class="rounded-2xl grad-eb p-6 sm:p-8 text-white relative overflow-hidden card-hover">
+          <div class="absolute -right-10 -top-10 w-56 h-56 rounded-full bg-white/10"></div>
+          <div class="absolute right-16 bottom-[-3rem] w-40 h-40 rounded-full bg-white/10"></div>
+          <div class="relative z-10 max-w-xl">
+            <p class="text-emerald-50/80 text-sm font-medium">Selamat datang kembali,</p>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl mt-1">Andi Saputra 👋</h2>
+            <p class="text-emerald-50/85 text-sm mt-2 leading-relaxed">Jawab pertanyaan seputar gejala yang Anda rasakan, sistem akan menghitung tingkat keyakinan tiap kemungkinan penyakit menggunakan metode Certainty Factor.</p>
+            <a href="konsultasi.html" class="inline-flex items-center gap-2 mt-5 px-5 py-2.5 rounded-xl bg-white text-emerald-700 text-sm font-semibold btn-press hover:opacity-95 transition-all">
+              <i class="bi bi-play-circle"></i> Mulai Konsultasi
+            </a>
+          </div>
+        </section>
+
+        <!-- Stat cards -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div class="glass rounded-2xl p-5 card-hover">
+            <div class="w-10 h-10 rounded-xl grad-eb flex items-center justify-center text-white mb-3"><i class="bi bi-virus"></i></div>
+            <p class="text-2xl font-extrabold font-display text-slate-800 dark:text-white" x-text="penyakit.length"></p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Jenis Penyakit Terdeteksi</p>
+          </div>
+          <div class="glass rounded-2xl p-5 card-hover">
+            <div class="w-10 h-10 rounded-xl grad-bv flex items-center justify-center text-white mb-3"><i class="bi bi-clipboard2-pulse"></i></div>
+            <p class="text-2xl font-extrabold font-display text-slate-800 dark:text-white" x-text="riwayat.length"></p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Konsultasi Anda</p>
+          </div>
+          <div class="glass rounded-2xl p-5 card-hover">
+            <div class="w-10 h-10 rounded-xl grad-ip flex items-center justify-center text-white mb-3"><i class="bi bi-graph-up-arrow"></i></div>
+            <p class="text-2xl font-extrabold font-display text-slate-800 dark:text-white" x-text="riwayat.length ? Math.round(riwayat.reduce((a,b)=>a+b.cf,0)/riwayat.length*100)+'%' : '—'"></p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Rata-rata Keyakinan</p>
+          </div>
+          <div class="glass rounded-2xl p-5 card-hover">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white mb-3"><i class="bi bi-calendar-check"></i></div>
+            <p class="text-2xl font-extrabold font-display text-slate-800 dark:text-white" x-text="riwayat[0] ? fmtDate(riwayat[0].tanggal) : '—'"></p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Konsultasi Terakhir</p>
+          </div>
+        </section>
+
+        <div class="grid lg:grid-cols-3 gap-6">
+          <!-- Cara konsultasi -->
+          <section class="lg:col-span-2 glass rounded-2xl p-6 card-hover">
+            <h3 class="font-display font-bold text-slate-800 dark:text-white mb-4">Cara Melakukan Konsultasi</h3>
+            <div class="grid sm:grid-cols-3 gap-4">
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50">
+                <div class="w-8 h-8 rounded-lg grad-eb text-white text-xs font-bold flex items-center justify-center mb-2">1</div>
+                <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Pilih Gejala</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tandai gejala yang Anda rasakan dari daftar yang tersedia.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50">
+                <div class="w-8 h-8 rounded-lg grad-bv text-white text-xs font-bold flex items-center justify-center mb-2">2</div>
+                <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Tentukan Keyakinan</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Pilih seberapa yakin Anda mengalami tiap gejala tersebut.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50">
+                <div class="w-8 h-8 rounded-lg grad-ip text-white text-xs font-bold flex items-center justify-center mb-2">3</div>
+                <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Lihat Hasil</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Sistem menghitung CF dan menampilkan penyakit paling mungkin.</p>
+              </div>
+            </div>
+            <a href="konsultasi.html" class="inline-flex items-center gap-2 mt-5 text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">Mulai sekarang <i class="bi bi-arrow-right"></i></a>
+          </section>
+
+          <!-- Riwayat terbaru -->
+          <section class="glass rounded-2xl p-6 card-hover">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-display font-bold text-slate-800 dark:text-white">Riwayat Terbaru</h3>
+              <a href="riwayat.html" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">Lihat semua</a>
+            </div>
+            <div class="space-y-3">
+              <template x-for="r in riwayat.slice(0,4)" :key="r.id">
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50">
+                  <div class="w-9 h-9 rounded-lg grad-eb flex items-center justify-center text-white text-xs"><i class="bi bi-clipboard2-pulse"></i></div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-sm font-semibold text-slate-700 dark:text-slate-200 truncate" x-text="r.penyakit"></p>
+                    <p class="text-xs text-slate-400" x-text="fmtDate(r.tanggal)"></p>
+                  </div>
+                  <span class="text-xs font-bold px-2 py-1 rounded-lg" :class="badgeColor(r.cf)" x-text="fmtPercent(r.cf)"></span>
+                </div>
+              </template>
+              <p x-show="!riwayat.length" class="text-sm text-slate-400 text-center py-6">Belum ada riwayat konsultasi.</p>
+            </div>
+          </section>
+        </div>
+      </main>
+
+    </div>
+  </div>
+</body>
+</html>
