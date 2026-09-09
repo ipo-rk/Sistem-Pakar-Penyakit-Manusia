@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk — SI-PAKAR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <script>
+    (function () {
+      var t = localStorage.getItem('sp_theme');
+      var pref = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.classList.toggle('dark', t ? t === 'dark' : pref);
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { display: ['Plus Jakarta Sans', 'sans-serif'], sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: { emerald: '#10b981', blue: '#2563eb', violet: '#7c3aed', indigo: '#4f46e5' }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    /* Role tab (Pengguna / Admin-Pakar) — ditulis manual (bukan mengandalkan
+       Tailwind CDN meng-compile banyak class dark: dalam satu binding Alpine),
+       supaya warna terjamin benar & konsisten di kedua mode, apa pun kondisinya. */
+    .role-tab {
+      background: transparent;
+      color: #334155;
+      /* slate-700 */
+    }
+
+    .role-tab:hover {
+      color: #0f172a;
+    }
+
+    .dark .role-tab {
+      color: rgba(255, 255, 255, .72);
+    }
+
+    .dark .role-tab:hover {
+      color: #ffffff;
+    }
+
+    .role-tab.is-active {
+      background: #ffffff;
+      color: #0f172a;
+      /* slate-900, selalu gelap & jelas di atas putih */
+      box-shadow: 0 4px 10px -2px rgba(15, 23, 42, .15);
+    }
+
+    .dark .role-tab.is-active {
+      background: #334155;
+      /* slate-700 */
+      color: #ffffff;
+      /* selalu putih & jelas di atas slate-700 */
+    }
+
+    .role-tab.role-user.is-active {
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, .55), 0 4px 10px -2px rgba(15, 23, 42, .15);
+    }
+
+    .dark .role-tab.role-user.is-active {
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, .7);
+    }
+
+    .role-tab.role-admin.is-active {
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, .55), 0 4px 10px -2px rgba(15, 23, 42, .15);
+    }
+
+    .dark .role-tab.role-admin.is-active {
+      box-shadow: 0 0 0 2px rgba(129, 140, 248, .7);
+    }
+
+    .role-tab .role-tab-icon {
+      color: inherit;
+    }
+
+    .role-tab.role-user.is-active .role-tab-icon {
+      color: #059669;
+    }
+
+    /* emerald-600 */
+    .dark .role-tab.role-user.is-active .role-tab-icon {
+      color: #34d399;
+    }
+
+    /* emerald-400 */
+    .role-tab.role-admin.is-active .role-tab-icon {
+      color: #4f46e5;
+    }
+
+    /* indigo-600 */
+    .dark .role-tab.role-admin.is-active .role-tab-icon {
+      color: #818cf8;
+    }
+
+    /* indigo-400 */
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <script src="assets/js/data.js?v=2"></script>
+  <script src="assets/js/app.js?v=2"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.13.5/dist/cdn.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.5/dist/cdn.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</head>
+
+<body
+  class="min-h-screen font-sans relative overflow-x-hidden bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors">
+  <div class="pointer-events-none fixed -top-32 -left-32 w-96 h-96 rounded-full grad-eb opacity-20 blur-3xl"></div>
+  <div
+    class="pointer-events-none fixed -bottom-32 -right-32 w-[28rem] h-[28rem] rounded-full grad-bv opacity-20 blur-3xl">
+  </div>
+
+  <button onclick="toggleTheme();"
+    class="fixed top-5 right-5 z-20 w-10 h-10 rounded-xl glass shadow-sm flex items-center justify-center text-slate-600 dark:text-slate-300 btn-press">
+    <i class="bi bi-moon-stars dark:hidden"></i><i class="bi bi-sun hidden dark:inline"></i>
+  </button>
+
+  <main class="min-h-screen flex items-center justify-center px-4 py-10 relative z-10">
+
+    <div x-data="{
+      role:'user', showPw:false, email:'', password:'',
+      isiDemo(r, em, pw){
+        this.role = r; this.email = em; this.password = pw;
+        spToast('Data akun demo diisi otomatis. Klik tombol Masuk untuk melanjutkan.', 'info');
+      }
+    }" class="w-full max-w-md">
+      <div class="text-center mb-7">
+        <div
+          class="w-14 h-14 rounded-2xl grad-eb mx-auto flex items-center justify-center text-white text-2xl shadow-lg shadow-emerald-500/20">
+          <i class="bi bi-clipboard2-pulse"></i>
+        </div>
+        <h1 class="font-display font-extrabold text-2xl mt-4 text-slate-800 dark:text-white">SI-PAKAR</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-300 mt-1">Sistem Pakar Identifikasi Penyakit — Metode Certainty
+          Factor</p>
+      </div>
+
+      <div class="glass rounded-2xl shadow-xl shadow-slate-200/40 dark:shadow-none p-6 sm:p-8 card-hover">
+        <div
+          class="grid grid-cols-2 gap-1.5 p-1.5 rounded-xl bg-slate-200/70 dark:bg-slate-900/60 mb-6 border border-slate-200 dark:border-slate-700">
+          <button type="button" @click="role='user'"
+            class="role-tab role-user py-2.5 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-1.5"
+            :class="role==='user' ? 'is-active' : ''">
+            <i class="bi bi-person-fill role-tab-icon"></i>
+            Pengguna
+          </button>
+          <button type="button" @click="role='admin'"
+            class="role-tab role-admin py-2.5 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-1.5"
+            :class="role==='admin' ? 'is-active' : ''">
+            <i class="bi bi-shield-lock-fill role-tab-icon"></i>
+            Admin / Pakar
+          </button>
+        </div>
+
+        <form class="space-y-4" @submit.prevent="doLogin(role, email, password)">
+          <div>
+            <label class="text-sm font-medium text-slate-600 dark:text-slate-300">Email</label>
+            <div class="mt-1.5 relative">
+              <i class="bi bi-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+              <input x-model="email" type="email" placeholder="nama@email.com"
+                class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/60 text-slate-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all">
+            </div>
+          </div>
+          <div>
+            <label class="text-sm font-medium text-slate-600 dark:text-slate-300">Kata sandi</label>
+            <div class="mt-1.5 relative">
+              <i class="bi bi-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+              <input x-model="password" :type="showPw ? 'text' : 'password'" placeholder="••••••••"
+                class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/60 text-slate-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all">
+              <button type="button" @click="showPw=!showPw"
+                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"><i class="bi"
+                  :class="showPw ? 'bi-eye-slash' : 'bi-eye'"></i></button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-sm">
+            <label class="flex items-center gap-2 text-slate-500 dark:text-slate-300"><input type="checkbox"
+                class="rounded"> Ingat saya</label>
+            <button type="button" @click="spToast('Fitur reset kata sandi belum tersedia pada versi demo ini.', 'info')"
+              class="text-emerald-600 dark:text-emerald-400 font-medium hover:underline">Lupa sandi?</button>
+          </div>
+          <button type="submit"
+            class="w-full py-2.5 rounded-xl grad-eb text-white text-sm font-semibold shadow-lg shadow-emerald-500/20 btn-press hover:opacity-95 transition-all">
+            <i class="bi bi-box-arrow-in-right mr-1"></i> Masuk sebagai <span
+              x-text="role==='admin' ? 'Admin/Pakar' : 'Pengguna'"></span>
+          </button>
+        </form>
+        <p class="text-xs text-slate-500 dark:text-slate-300 mt-4 text-center" x-show="role==='user'">Belum punya akun
+          pengguna terdaftar? Gunakan menu daftar di bawah — akun otomatis tersinkron ke panel Admin.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-300 mt-4 text-center" x-show="role==='admin'">Demo: masuk
+          dengan email &amp; kata sandi apa pun sebagai Admin/Pakar.</p>
+      </div>
+
+      <!-- Akun Demo: klik untuk isi otomatis email & kata sandi, lalu pengguna klik Masuk -->
+      <div class="glass rounded-2xl p-4 sm:p-5 mt-4 card-hover">
+        <p class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-3 flex items-center gap-1.5">
+          <i class="bi bi-magic text-emerald-500"></i> Akun Demo — klik salah satu untuk isi otomatis
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" @click="isiDemo('user','andi@mail.com','demo123')"
+            class="text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-emerald-400 hover:bg-emerald-50/60 dark:hover:bg-emerald-500/10 transition-all btn-press">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-sm font-bold text-slate-800 dark:text-white truncate">Andi Saputra</p>
+              <span
+                class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400 shrink-0">Aktif</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-300 mt-0.5 truncate">andi@mail.com</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Sandi: demo123 · Pengguna</p>
+          </button>
+
+          <button type="button" @click="isiDemo('user','bunga@mail.com','demo123')"
+            class="text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-emerald-400 hover:bg-emerald-50/60 dark:hover:bg-emerald-500/10 transition-all btn-press">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-sm font-bold text-slate-800 dark:text-white truncate">Bunga Lestari</p>
+              <span
+                class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400 shrink-0">Aktif</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-300 mt-0.5 truncate">bunga@mail.com</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Sandi: demo123 · Pengguna</p>
+          </button>
+
+          <button type="button" @click="isiDemo('user','citra@mail.com','demo123')"
+            class="text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-rose-400 hover:bg-rose-50/60 dark:hover:bg-rose-500/10 transition-all btn-press">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-sm font-bold text-slate-800 dark:text-white truncate">Citra Dewi</p>
+              <span
+                class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-200 shrink-0">Nonaktif</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-300 mt-0.5 truncate">citra@mail.com</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Sandi: demo123 · Contoh akun diblokir</p>
+          </button>
+
+          <button type="button" @click="isiDemo('admin','admin@sipakar.id','admin123')"
+            class="text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:bg-indigo-50/60 dark:hover:bg-indigo-500/10 transition-all btn-press">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-sm font-bold text-slate-800 dark:text-white truncate">Admin Pakar</p>
+              <span
+                class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-400 shrink-0">Admin</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-300 mt-0.5 truncate">admin@sipakar.id</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Sandi: admin123 · Bebas diganti</p>
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-3 text-center">Setelah data terisi, klik tombol
+          <span class="font-semibold text-slate-600 dark:text-white">Masuk</span> di atas untuk melanjutkan.
+        </p>
+      </div>
+
+      <p class="text-center text-sm text-slate-500 dark:text-slate-300 mt-5">
+        Belum punya akun? <a href="register.html"
+          class="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">Daftar sekarang</a>
+      </p>
+    </div>
+
+  </main>
+
+  <script>
+      /* Jika sesi masih aktif, langsung arahkan ke dashboard yang sesuai role */
+      (function () {
+        const s = spSession();
+        if (s) { window.location.href = s.role === 'admin' ? 'admin/dashboard.html' : 'dashboard.html'; }
+      })();
+
+    function doLogin(role, email, password) {
+      if (!email || !password) { spToast('Email dan kata sandi wajib diisi', 'error'); return; }
+
+      if (role === 'admin') {
+        spLogin('Admin Pakar', email, 'admin');
+        Swal.fire({ title: 'Berhasil masuk', text: 'Selamat datang, Admin/Pakar.', icon: 'success', confirmButtonColor: '#10b981', customClass: { popup: 'rounded-2xl' } }).then(() => {
+          window.location.href = 'admin/dashboard.html';
+        });
+        return;
+      }
+
+      // role === 'user': validasi terhadap akun yang tersinkron dari halaman registrasi / panel Admin
+      const akun = findUser(email);
+      if (!akun) {
+        spToast('Akun tidak ditemukan. Silakan daftar terlebih dahulu.', 'error');
+        return;
+      }
+      if (akun.status === 'Nonaktif') {
+        spToast('Akun ini dinonaktifkan oleh Admin. Hubungi administrator.', 'error');
+        return;
+      }
+      spLogin(akun.nama, akun.email, 'user');
+      Swal.fire({ title: 'Berhasil masuk', text: 'Selamat datang kembali, ' + akun.nama + '!', icon: 'success', confirmButtonColor: '#10b981', customClass: { popup: 'rounded-2xl' } }).then(() => {
+        window.location.href = 'dashboard.html';
+      });
+    }
+  </script>
+</body>
+
+</html>

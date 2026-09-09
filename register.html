@@ -32,8 +32,9 @@
 <link rel="stylesheet" href="assets/css/style.css">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
-<script src="assets/js/data.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/data.js?v=2"></script>
+<script src="assets/js/app.js?v=2"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.13.5/dist/cdn.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.5/dist/cdn.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -61,7 +62,10 @@
           if(!nama||!email||!password||!confirm){ spToast('Lengkapi seluruh data','error'); return; }
           if(password !== confirm){ spToast('Konfirmasi kata sandi tidak cocok','error'); return; }
           if(!agree){ spToast('Setujui syarat & ketentuan terlebih dahulu','error'); return; }
-          Swal.fire({title:'Registrasi berhasil', text:'Akun Anda telah dibuat, silakan masuk.', icon:'success', confirmButtonColor:'#10b981', customClass:{popup:'rounded-2xl'}}).then(()=>{ window.location.href='login.html'; });
+          if(findUser(email)){ spToast('Email ini sudah terdaftar, silakan masuk.','error'); return; }
+          const akun = upsertUser(nama, email);
+          spLogin(akun.nama, akun.email, 'user');
+          Swal.fire({title:'Registrasi berhasil', text:'Akun Anda telah dibuat dan otomatis tersinkron ke panel Admin.', icon:'success', confirmButtonColor:'#10b981', customClass:{popup:'rounded-2xl'}}).then(()=>{ window.location.href='dashboard.html'; });
         ">
           <div>
             <label class="text-sm font-medium text-slate-600 dark:text-slate-300">Nama lengkap</label>
@@ -102,7 +106,7 @@
         </form>
       </div>
       <p class="text-center text-sm text-slate-500 dark:text-slate-400 mt-5">
-        Sudah punya akun? <a href="login.html" class="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">Masuk di sini</a>
+        Sudah punya akun? <a href="index.html" class="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">Masuk di sini</a>
       </p>
     </div>
 

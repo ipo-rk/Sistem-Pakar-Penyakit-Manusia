@@ -45,12 +45,40 @@ const spConfirm = async (opts) => {
   return res.isConfirmed;
 };
 
-/* ---- Tiny auth mock (front-end only, for demo flow) ---- */
-function spLogin(name, role){
-  localStorage.setItem('sp_session', JSON.stringify({name, role, at:Date.now()}));
+/* ---- Auth session (front-end only, demo). spSession() lives in data.js
+   so it's available before app.js loads. ---- */
+function spLogin(name, email, role){
+  localStorage.setItem('sp_session', JSON.stringify({name, email, role, at:Date.now()}));
 }
-function spSession(){ return JSON.parse(localStorage.getItem('sp_session') || 'null'); }
 function spLogout(){ localStorage.removeItem('sp_session'); }
+
+/* ---- Cetak yang aman untuk protokol file:// ----
+   Saat situs dibuka langsung dengan cara klik-dua-kali file (protokol
+   file://), Chrome/Edge membangun pratinjau cetak lewat sebuah frame
+   internal. Karena setiap file:// dianggap origin unik oleh browser,
+   proses ini bisa memunculkan peringatan konsol "Unsafe attempt to
+   load URL ... 'file:' URLs are treated as unique security origins"
+   dan membuat klik tombol Cetak terasa macet/lambat sesaat.
+   Ini BUKAN bug pada data/logika aplikasi — murni batasan browser
+   terhadap file lokal. Solusi paling andal: jalankan situs lewat
+   server statis (mis. `npx serve .`) atau lewat GitHub Pages, bukan
+   file://. spPrint() di bawah ini mendeteksi kondisi tsb dan memberi
+   tahu pengguna sekali sebelum tetap melanjutkan proses cetak. ---- */
+function spPrint(){
+  if(location.protocol === 'file:' && !sessionStorage.getItem('sp_print_warned')){
+    sessionStorage.setItem('sp_print_warned', '1');
+    Swal.fire({
+      icon:'info',
+      title:'Tips mencetak lebih lancar',
+      html:'Situs ini sedang dibuka langsung dari file (bukan server). Proses cetak tetap bisa dilanjutkan, namun beberapa browser akan menampilkan peringatan singkat di konsol dan sedikit jeda. Untuk hasil tercepat &amp; tanpa peringatan tsb, jalankan situs lewat server statis (mis. <code>npx serve .</code>) atau GitHub Pages.',
+      confirmButtonText:'Lanjutkan Cetak',
+      confirmButtonColor:'#10b981',
+      customClass:{popup:'rounded-2xl'}
+    }).then(()=> setTimeout(()=>window.print(), 50));
+    return;
+  }
+  setTimeout(()=>window.print(), 0);
+}
 
 /* ---- Cetak / PDF: paksa tampilan terang & konsisten saat mencetak,
    apa pun mode tema yang sedang aktif, lalu kembalikan setelah selesai.
@@ -71,9 +99,13 @@ function spLogout(){ localStorage.removeItem('sp_session'); }
 
 /* ---- Alpine global store: sidebar + app shell ---- */
 document.addEventListener('alpine:init', () => {
+  const sess = spSession();
   Alpine.store('ui', {
     sidebarOpen: window.innerWidth >= 1024,
     dark: document.documentElement.classList.contains('dark'),
+    userName: sess ? sess.name : 'Pengguna',
+    userEmail: sess ? sess.email : '',
+    initials: sess && sess.name ? sess.name.trim().charAt(0).toUpperCase() : 'P',
     toggleSidebar(){ this.sidebarOpen = !this.sidebarOpen; },
     toggleDark(){ toggleTheme(); this.dark = document.documentElement.classList.contains('dark'); },
   });

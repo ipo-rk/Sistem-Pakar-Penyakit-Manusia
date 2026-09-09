@@ -101,24 +101,79 @@ function seedIfEmpty(){
   if(!localStorage.getItem('sp_gejala')) localStorage.setItem('sp_gejala', JSON.stringify(SEED_GEJALA));
   if(!localStorage.getItem('sp_rules')) localStorage.setItem('sp_rules', JSON.stringify(SEED_RULES));
   if(!localStorage.getItem('sp_users')) localStorage.setItem('sp_users', JSON.stringify([
-    {nama:'Andi Saputra', email:'andi@mail.com', status:'Aktif', konsultasi:5},
-    {nama:'Bunga Lestari', email:'bunga@mail.com', status:'Aktif', konsultasi:3},
-    {nama:'Citra Dewi', email:'citra@mail.com', status:'Nonaktif', konsultasi:1},
-    {nama:'Dimas Prayoga', email:'dimas@mail.com', status:'Aktif', konsultasi:8},
+    {nama:'Andi Saputra', email:'andi@mail.com', status:'Aktif'},
+    {nama:'Bunga Lestari', email:'bunga@mail.com', status:'Aktif'},
+    {nama:'Citra Dewi', email:'citra@mail.com', status:'Nonaktif'},
+    {nama:'Dimas Prayoga', email:'dimas@mail.com', status:'Aktif'},
   ]));
   if(!localStorage.getItem('sp_riwayat')){
     const today = new Date();
     const d = (n)=>{const t=new Date(today); t.setDate(t.getDate()-n); return t.toISOString().slice(0,10);};
     localStorage.setItem('sp_riwayat', JSON.stringify([
-      {id:1, user:'Anda', tanggal:d(0), penyakit:'ISPA', cf:0.87, gejala:[{nama:'Demam',cf:.8},{nama:'Batuk',cf:1},{nama:'Pilek',cf:.6}]},
-      {id:2, user:'Anda', tanggal:d(4), penyakit:'Gastritis', cf:0.76, gejala:[{nama:'Nyeri ulu hati',cf:1},{nama:'Mual',cf:.6},{nama:'Perut kembung',cf:.6}]},
-      {id:3, user:'Anda', tanggal:d(9), penyakit:'Influenza', cf:0.82, gejala:[{nama:'Demam',cf:1},{nama:'Nyeri otot & sendi',cf:.8},{nama:'Lemas / mudah lelah',cf:.8}]},
+      {id:1, user:'Andi Saputra', userEmail:'andi@mail.com', tanggal:d(0), penyakit:'ISPA', cf:0.87, gejala:[{nama:'Demam',cf:.8},{nama:'Batuk',cf:1},{nama:'Pilek',cf:.6}]},
+      {id:2, user:'Andi Saputra', userEmail:'andi@mail.com', tanggal:d(4), penyakit:'Gastritis', cf:0.76, gejala:[{nama:'Nyeri ulu hati',cf:1},{nama:'Mual',cf:.6},{nama:'Perut kembung',cf:.6}]},
+      {id:3, user:'Bunga Lestari', userEmail:'bunga@mail.com', tanggal:d(9), penyakit:'Influenza', cf:0.82, gejala:[{nama:'Demam',cf:1},{nama:'Nyeri otot & sendi',cf:.8},{nama:'Lemas / mudah lelah',cf:.8}]},
     ]));
   }
 }
 function getData(key){ return JSON.parse(localStorage.getItem(key) || '[]'); }
 function getObj(key){ return JSON.parse(localStorage.getItem(key) || '{}'); }
 function setData(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+
+/* ---------- Sesi login (dipakai bersama oleh app.js) ---------- */
+function spSession(){ return JSON.parse(localStorage.getItem('sp_session') || 'null'); }
+
+/* ---------- Sinkronisasi Admin <-> Pengguna ----------
+   - sp_users   : daftar akun pengguna (dikelola admin, bertambah otomatis saat registrasi)
+   - sp_riwayat : setiap entri konsultasi disertai userEmail agar bisa
+                  difilter per akun, sekaligus tetap terlihat menyeluruh
+                  oleh admin (laporan & dashboard admin).
+   ------------------------------------------------------- */
+
+/* Riwayat milik akun yang sedang login (dipakai di halaman pengguna) */
+function getRiwayatUser(){
+  const s = spSession();
+  if(!s) return [];
+  const all = getData('sp_riwayat');
+  return all.filter(r => (r.userEmail || '').toLowerCase() === (s.email||'').toLowerCase());
+}
+
+/* Daftar pengguna + jumlah konsultasi dihitung otomatis dari sp_riwayat,
+   sehingga selalu akurat walau riwayat bertambah dari halaman Konsultasi. */
+function getUsersWithStats(){
+  const users = getData('sp_users');
+  const riwayat = getData('sp_riwayat');
+  return users.map(u => ({
+    ...u,
+    konsultasi: riwayat.filter(r => (r.userEmail||'').toLowerCase() === (u.email||'').toLowerCase()).length
+  }));
+}
+
+/* Cari / pastikan akun pengguna ada di sp_users (dipakai saat registrasi & login) */
+function findUser(email){
+  return getData('sp_users').find(u => u.email.toLowerCase() === (email||'').toLowerCase());
+}
+function upsertUser(nama, email){
+  const users = getData('sp_users');
+  const i = users.findIndex(u => u.email.toLowerCase() === email.toLowerCase());
+  if(i > -1){ users[i].nama = nama; }
+  else { users.push({nama, email, status:'Aktif'}); }
+  setData('sp_users', users);
+  return users.find(u => u.email.toLowerCase() === email.toLowerCase());
+}
+
+/* ---------- Guard halaman ----------
+   Dipanggil di setiap halaman terproteksi: requireAuth('user') / requireAuth('admin').
+   Otomatis redirect ke index.html bila belum login atau salah role,
+   dan mendeteksi apakah halaman berada di dalam folder admin/. */
+function requireAuth(role){
+  const s = spSession();
+  const inAdmin = location.pathname.replace(/\\/g,'/').includes('/admin/');
+  const loginPath = inAdmin ? '../index.html' : 'index.html';
+  if(!s || s.role !== role){
+    window.location.href = loginPath;
+  }
+}
 
 /* ---------- Migrasi data (agar browser yang sudah punya data lama
    tetap otomatis mendapatkan penyakit/gejala/rule baru tanpa
